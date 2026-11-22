@@ -141,6 +141,7 @@ public abstract class LexerBase {
    */
   public final static List<String> keywords = List.
     of("insert", "into", "values", "delete",
-       "int", "varchar", "update", "set", "select", "from", "where", "and",
+       "int", "varchar", "double", "boolean",
+       "update", "set", "select", "from", "where", "and",
        "index", "on", "create", "table");
 }

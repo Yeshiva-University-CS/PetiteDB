@@ -102,7 +102,6 @@ public abstract class TableMgrBase {
    * @return the layout that the DBMS has now associated with this table name.
    * @throws IllegalArgumentException if the catalog already contains an entry
    * for the specified table.
-   * @see #replace
    */
   public abstract LayoutBase createTable(String tableName, SchemaBase schema, TxBase tx);
 
@@ -131,7 +130,9 @@ public abstract class TableMgrBase {
    * @param tx supplies the transactional scope for the method's implementation
    * @return LayoutBase the metadata previously associated with the table.
    * @throws IllegalArgumentException if metadata for the table isn't currently
-   * in the catalog, or if the provided schema is null.
+   * in the catalog, if the provided schema is null, or if any field name in
+   * the provided schema exceeds MAX_LENGTH_PER_NAME (thrown before any
+   * existing catalog metadata is modified or removed).
    */
   public abstract LayoutBase updateTableMetadata(String tableName, SchemaBase schema, TxBase tx);  
 }

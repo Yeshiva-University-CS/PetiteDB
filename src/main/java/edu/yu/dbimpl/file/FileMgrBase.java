@@ -61,7 +61,8 @@ public abstract class FileMgrBase {
    * in which files will be created.  The root directory is the containing
    * directory for all database files. If no such directory exists when the
    * constructor is invoked, the implementation must create it.
-   * @param blockSize size of blocks to be used in this database.
+   * @param blockSize size of blocks to be used in this database, must be a
+   * positive number.
    * @throws IllegalStateException if DBConfiguration cannot supply startup
    * information.
    */

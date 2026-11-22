@@ -24,7 +24,8 @@ package edu.yu.dbimpl.query;
  * Design note: the semantics of Datum.equals are "compares this Datum to the
  * specified object. The result is true if and only if the argument is not null
  * and is a Datum object that contains the same (by ".equals" semantics)
- * wrapped value as this Datum instance."  In other words, no "implict type
+ * wrapped value as this Datum instance."  Use Java's String.equals() and JDK's
+ * Arrays.equals() as appropriate.  In other words, no "implict type
  * conversion" is done by the DBMS.
  *
  * Design note: a case can be made that the semantics of compareTo should be

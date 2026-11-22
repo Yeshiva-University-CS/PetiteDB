@@ -15,10 +15,11 @@ package edu.yu.dbimpl.file;
  */
 
 public abstract class BlockIdBase {
-  /** Constructor
+  /** Constructor.
    *
    * @param fileName Specified relative to the FileMgr dbDirectory; must have a
-   * trimmed length that's greater than 0.
+   * trimmed length that's greater than 0.  If the trimmed length is valid,
+   * stores the file name "as is".
    * @param blknum must be a non-negative integer
    * @throws IllegalArgumentException as appropriate
    */
