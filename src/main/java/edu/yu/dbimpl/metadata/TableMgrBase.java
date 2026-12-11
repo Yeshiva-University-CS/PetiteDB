@@ -19,10 +19,14 @@ package edu.yu.dbimpl.metadata;
  * and managing a catalog.  Implementations MUST SUPPORT client ability to
  * TableScan iterate over the TABLE_META_DATA_TABLE and FIELD_META_DATA_TABLE
  * catalog tables.  The TABLE_META_DATA_TABLE MUST STORE table name information
- * in a TABLE_NAME field.  Implementations MUST enforce a strict maximum length
- * for table and field names. If a client attempts to create a table or field
- * with a name exceeding MAX_LENGTH_PER_NAME, the implementation MUST throw an
- * IllegalArgumentException before any metadata is written to the catalog.
+ * in a TABLE_NAME field.  Because TABLE_META_DATA_TABLE and
+ * FIELD_META_DATA_TABLE are system catalog tables, their metadata MUST NOT be
+ * dropped or updated by clients.  Implementations MUST enforce that table and
+ * field names are non-null, non-empty, not all-whitespace, and do not exceed
+ * MAX_LENGTH_PER_NAME.  If a client supplies an invalid table name, field
+ * name, schema, or transaction, or attempts to drop or update a system catalog
+ * table, the implementation MUST throw an IllegalArgumentException before any
+ * metadata is written to or removed from the catalog.
  *
  * The DBMS has exactly one TableMgr object (singleton pattern), which is
  * (conceptually) created during system startup, and in practice by a single
@@ -71,9 +75,10 @@ public abstract class TableMgrBase {
    * database.  If the latter, the table manager is responsible for loading
    * previously persisted catlog information before servicing client requests.
    * @param tx supplies the transactional scope for database operations used in
-   * the constructor implementation.  The client is responsible for managing
-   * the transaction's life-cycle, and to ensure that the tx is active when
-   * passed to the table manager.
+   * the constructor implementation; cannot be null.  The client is responsible
+   * for managing the transaction's life-cycle, and to ensure that the tx is
+   * active when passed to the table manager.
+   * @throws IllegalArgumentException if tx is null.
    */
   public TableMgrBase(TxBase tx) {
     // fill me in in the implementation class!
@@ -82,9 +87,13 @@ public abstract class TableMgrBase {
   /** Retrieves the layout of the specified table.  If the table is not in the
    * catalog, return null.
    * 
-   * @param tableName the name of the table whose meta-data is being requested
-   * @param tx supplies the transactional scope for the method's implementation.
+   * @param tableName the name of the table whose meta-data is being requested;
+   * cannot be null, empty, or all-whitespace.
+   * @param tx supplies the transactional scope for the method's implementation;
+   * cannot be null.
    * @return the meta-data for the specified table, null if no such table.
+   * @throws IllegalArgumentException if tableName is null, empty, or
+   * all-whitespace, or if tx is null.
    */
   public abstract LayoutBase getLayout(String tableName, TxBase tx);
 
@@ -95,13 +104,20 @@ public abstract class TableMgrBase {
    * invoked (or even be created subsequently in the same tx).  It's OK if the
    * user is entering metadata about a table to be created later.
    * 
-   * @param tableName the name of the new table.  Per the PetiteDB grammar, the
-   * table name MUST be stored in lower-case.
-   * @param schema the table's schema
-   * @param tx supplies the transactional scope for the method's implementation
+   * @param tableName the name of the new table; cannot be null, empty, or
+   * all-whitespace, and must not exceed MAX_LENGTH_PER_NAME.  Per the PetiteDB
+   * grammar, the table name MUST be stored in lower-case.
+   * @param schema the table's schema; cannot be null, and every field name
+   * must be non-null, non-empty, not all-whitespace, and not exceed
+   * MAX_LENGTH_PER_NAME.
+   * @param tx supplies the transactional scope for the method's implementation;
+   * cannot be null.
    * @return the layout that the DBMS has now associated with this table name.
-   * @throws IllegalArgumentException if the catalog already contains an entry
-   * for the specified table.
+   * @throws IllegalArgumentException if tableName is null, empty,
+   * all-whitespace, or exceeds MAX_LENGTH_PER_NAME; if schema or tx is null;
+   * if any field name in schema is null, empty, all-whitespace, or exceeds
+   * MAX_LENGTH_PER_NAME; or if the catalog already contains an entry for the
+   * specified table (thrown before any metadata is written to the catalog).
    */
   public abstract LayoutBase createTable(String tableName, SchemaBase schema, TxBase tx);
 
@@ -110,11 +126,17 @@ public abstract class TableMgrBase {
    * The implementation is NOT responsible for deleting or modifying the
    * physical data blocks associated with this table.
    * 
-   * @param tableName the name of the table whose metadata is being dropped.
-   * @param tx supplies the transactional scope for the method's implementation
+   * @param tableName the name of the table whose metadata is being dropped;
+   * cannot be null, empty, all-whitespace, or a system catalog table
+   * (TABLE_META_DATA_TABLE or FIELD_META_DATA_TABLE).
+   * @param tx supplies the transactional scope for the method's implementation;
+   * cannot be null.
    * @return LayoutBase the metadata previously associated with the table.
-   * @throws IllegalArgumentException if metadata for the table isn't currently
-   * in the catalog.
+   * @throws IllegalArgumentException if tableName is null, empty, or
+   * all-whitespace; if tableName is TABLE_META_DATA_TABLE or
+   * FIELD_META_DATA_TABLE (case-insensitive); if tx is null; or if metadata
+   * for the table isn't currently in the catalog (thrown before any catalog
+   * metadata is modified or removed).
    */
   public abstract LayoutBase dropTableMetadata(String tableName, TxBase tx);
 
@@ -125,14 +147,22 @@ public abstract class TableMgrBase {
    * populated table accept the risk of rendering existing physical data
    * unreadable.
    *
-   * @param tableName the name of the table.
-   * @param schema the table's new schema. Must not be null.
-   * @param tx supplies the transactional scope for the method's implementation
+   * @param tableName the name of the table; cannot be null, empty,
+   * all-whitespace, or a system catalog table (TABLE_META_DATA_TABLE or
+   * FIELD_META_DATA_TABLE), and must not exceed MAX_LENGTH_PER_NAME.
+   * @param schema the table's new schema; cannot be null, and every field name
+   * must be non-null, non-empty, not all-whitespace, and not exceed
+   * MAX_LENGTH_PER_NAME.
+   * @param tx supplies the transactional scope for the method's implementation;
+   * cannot be null.
    * @return LayoutBase the metadata previously associated with the table.
-   * @throws IllegalArgumentException if metadata for the table isn't currently
-   * in the catalog, if the provided schema is null, or if any field name in
-   * the provided schema exceeds MAX_LENGTH_PER_NAME (thrown before any
-   * existing catalog metadata is modified or removed).
+   * @throws IllegalArgumentException if tableName is null, empty,
+   * all-whitespace, or exceeds MAX_LENGTH_PER_NAME; if tableName is
+   * TABLE_META_DATA_TABLE or FIELD_META_DATA_TABLE (case-insensitive); if
+   * schema or tx is null; if any field name in the provided schema is null,
+   * empty, all-whitespace, or exceeds MAX_LENGTH_PER_NAME; or if metadata for
+   * the table isn't currently in the catalog (thrown before any existing
+   * catalog metadata is modified or removed).
    */
   public abstract LayoutBase updateTableMetadata(String tableName, SchemaBase schema, TxBase tx);  
 }

@@ -7,9 +7,9 @@ package edu.yu.dbimpl.parse;
  */
 
 public class BadSyntaxException extends RuntimeException {
-  BadSyntaxException() { super(); }
+  public BadSyntaxException() { super(); }
 
-  BadSyntaxException(final String msg) { super(msg); }
+  public BadSyntaxException(final String msg) { super(msg); }
 
-  BadSyntaxException(final String msg, final Throwable t) { super(msg, t); }  
+  public BadSyntaxException(final String msg, final Throwable t) { super(msg, t); }  
 }

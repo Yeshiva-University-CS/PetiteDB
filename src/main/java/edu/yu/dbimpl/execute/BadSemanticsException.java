@@ -1,29 +1,33 @@
 package edu.yu.dbimpl.execute;
 
 /** An unchecked exception that indicates that a purported SQL CRUD command
- * failed a semantic check.  In contrast, BadSyntaxException should be thrown
- * when a purported SQL CRUD command is invalid with respect to PetiteDB's
- * "subset SQL" grammar.
+ * failed a semantic check.  In contrast,
+ * {@link edu.yu.dbimpl.parse.BadSyntaxException} should be thrown when a
+ * purported SQL CRUD command is invalid with respect to PetiteDB's "subset SQL"
+ * grammar or structural parse rules.
  *
- * Here are some examples of how a syntactically valid command can be
- * semantically invalid.  A non-create command references tables and fields
- * that don't currently exist in the catalog.  A command performs actions on
- * fields that are invalid with respect to the field's type.  A command's
- * predicates (and terms and expressions) must be valid with respect to the
- * column types and supplied values.
+ * <p>Examples of syntactically valid commands that are semantically invalid:
+ * <ul>
+ *   <li>Referencing tables or fields that do not exist in the catalog.</li>
+ *   <li>Forming a Cartesian product over tables with overlapping field names.</li>
+ *   <li>Omitting required table fields or repeating a field name in an
+ *       {@code INSERT} command.</li>
+ *   <li>Type mismatches in {@code INSERT} values, {@code UPDATE SET}
+ *       expressions, or {@code WHERE} predicate terms (including invalid
+ *       ordering comparisons or mismatched constant types, as PetiteDB performs
+ *       no implicit type coercion).</li>
+ * </ul>
  *
- * These (and similar examples) have valid syntax, but given meta-data
- * information that is available to PetiteDB at the time that the command is
- * being executed, is invalid.  PetiteDB must use this exception to communicate
- * this fact to the client.
+ * <p>See the {@code edu.yu.dbimpl.execute} package Javadoc
+ * ({@code package-info.java}) for the complete semantic specification.
  *
  * @author Avraham Leff
  */
 
 public class BadSemanticsException extends RuntimeException {
-  BadSemanticsException() { super(); }
+  public BadSemanticsException() { super(); }
 
-  BadSemanticsException(final String msg) { super(msg); }
+  public BadSemanticsException(final String msg) { super(msg); }
 
-  BadSemanticsException(final String msg, final Throwable t) { super(msg, t); }  
+  public BadSemanticsException(final String msg, final Throwable t) { super(msg, t); }
 }
